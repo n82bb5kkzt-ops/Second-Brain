@@ -1,0 +1,2543 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PARA Brain" />
+  <meta name="theme-color" content="#1c1921" />
+  <title>PARA - Second Brain iOS PWA</title>
+  
+  <style>
+    /* CSS RESET & VARIABLES - CLEAN MINIMALISM DARK THEME */
+    :root {
+      --bg-color: #1c1921;
+      --card-bg: #282430;
+      --card-bg-hover: #312c3b;
+      --input-bg: #1c1921;
+      --border-color: rgba(255, 255, 255, 0.08);
+      --border-accent: rgba(187, 134, 252, 0.15);
+      --text-main: #e6e1e5;
+      --text-muted: #c4b5d1;
+      --accent-purple: #bb86fc;
+      --accent-purple-dark: #8b5cf6;
+      --accent-purple-light: #d8b4fe;
+      --accent-glow: rgba(187, 134, 252, 0.25);
+      --danger-color: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.15);
+      --warning-color: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.15);
+      --success-color: #4ade80;
+      --success-bg: rgba(74, 222, 128, 0.15);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, textarea, button, select {
+      user-select: auto;
+      font-family: inherit;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: var(--font-family);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: fixed;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* HEADER & SPOTLIGHT */
+    .app-header {
+      background-color: rgba(28, 25, 33, 0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      padding-top: calc(var(--safe-top) + 8px);
+      padding-bottom: 10px;
+      padding-left: 16px;
+      padding-right: 16px;
+      border-bottom: 1px solid var(--border-accent);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 50;
+      flex-shrink: 0;
+    }
+
+    .header-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header-title-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header-subtitle {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-purple);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .streak-badge {
+      background: var(--warning-bg);
+      color: var(--warning-color);
+      padding: 2px 8px;
+      border-radius: 100px;
+      font-size: 10px;
+      font-weight: 700;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .header-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--text-main);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-btn {
+      background: var(--accent-purple);
+      border: none;
+      color: #1c1921;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 12px var(--accent-glow);
+    }
+
+    .header-btn:active {
+      transform: scale(0.92);
+      opacity: 0.9;
+    }
+
+    .spotlight-box {
+      position: relative;
+      width: 100%;
+    }
+
+    .spotlight-input {
+      width: 100%;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 9px 14px 9px 36px;
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .spotlight-input:focus {
+      border-color: var(--accent-purple);
+    }
+
+    .spotlight-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 14px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .spotlight-results {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      margin-top: 6px;
+      background-color: var(--card-bg);
+      border: 1px solid var(--accent-purple);
+      border-radius: 14px;
+      max-height: 280px;
+      overflow-y: auto;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      z-index: 100;
+      display: none;
+    }
+
+    .spotlight-results.active {
+      display: block;
+    }
+
+    .spotlight-item {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-color);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .spotlight-item:last-child {
+      border-bottom: none;
+    }
+
+    .spotlight-item:active {
+      background-color: var(--card-bg-hover);
+    }
+
+    .spotlight-item-type {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--input-bg);
+      color: var(--accent-purple);
+    }
+
+    /* MAIN CONTAINER */
+    .app-main {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 16px;
+      padding-bottom: calc(95px + var(--safe-bottom));
+    }
+
+    .tab-view {
+      display: none;
+      animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .tab-view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* CARDS & SECTIONS */
+    .section-block {
+      margin-bottom: 22px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-purple);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    /* GOAL / OBJECTIVE STYLES */
+    .goal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .goal-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .goal-tags {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .goal-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 100px;
+      background: rgba(187, 134, 252, 0.12);
+      color: var(--accent-purple);
+    }
+
+    .quarter-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--input-bg);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+    }
+
+    .progress-bar-container {
+      width: 100%;
+      height: 8px;
+      background-color: var(--bg-color);
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 12px 0 16px 0;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-purple-dark), var(--accent-purple));
+      border-radius: 4px;
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    .subgoals-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 360px) {
+      .subgoals-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .subgoal-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .custom-checkbox {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 2px solid var(--accent-purple);
+      background-color: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: bold;
+      transition: all 0.2s ease;
+    }
+
+    .subgoal-item.checked .custom-checkbox {
+      background-color: var(--accent-purple);
+      border-color: var(--accent-purple);
+      color: #1c1921;
+    }
+
+    .subgoal-item.checked span {
+      text-decoration: line-through;
+      opacity: 0.6;
+    }
+
+    .goal-actions {
+      margin-top: 16px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* BUTTONS */
+    .btn {
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent-purple);
+      color: #1c1921;
+      font-weight: 700;
+      box-shadow: 0 2px 10px var(--accent-glow);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.96);
+      opacity: 0.9;
+    }
+
+    .btn-secondary {
+      background-color: var(--input-bg);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-secondary:active {
+      background-color: var(--border-accent);
+    }
+
+    .btn-danger {
+      background-color: var(--danger-bg);
+      color: var(--danger-color);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-danger:active {
+      background-color: rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    /* APPOINTMENTS */
+    .event-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .event-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .event-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .event-time {
+      font-size: 13px;
+      color: var(--accent-purple);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-today {
+      background-color: var(--warning-bg);
+      color: var(--warning-color);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    /* EXPENSE TOTAL BANNER & BUDGET ALERT */
+    .expense-summary-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      padding: 18px;
+      border-radius: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .expense-flex-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+
+    .expense-stat-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .expense-total-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-purple);
+    }
+
+    .expense-total-amount {
+      font-size: 28px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.5px;
+      margin-top: 2px;
+    }
+
+    .budget-alert-banner {
+      background-color: var(--danger-bg);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .expense-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .expense-category-tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 100px;
+      background: rgba(187, 134, 252, 0.1);
+      color: var(--accent-purple);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+
+    .expense-amount {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* VALUES CARDS */
+    .value-card {
+      border-left: 3px solid var(--accent-purple);
+    }
+
+    .value-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .value-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* CALENDAR VIEW */
+    .calendar-card {
+      background-color: var(--card-bg);
+      border-radius: 18px;
+      padding: 16px;
+      border: 1px solid var(--border-color);
+    }
+
+    .calendar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .calendar-month-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .calendar-nav-btn {
+      background: var(--input-bg);
+      border: 1px solid var(--border-color);
+      color: var(--accent-purple);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .calendar-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .calendar-days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .calendar-day-cell {
+      aspect-ratio: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      position: relative;
+      background-color: rgba(255, 255, 255, 0.02);
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .calendar-day-cell:active {
+      transform: scale(0.92);
+    }
+
+    .calendar-day-cell.other-month {
+      opacity: 0.25;
+    }
+
+    .calendar-day-cell.today {
+      border-color: var(--accent-purple);
+      color: var(--accent-purple);
+    }
+
+    .calendar-day-cell.selected {
+      background-color: var(--accent-purple);
+      color: #1c1921 !important;
+      font-weight: 800;
+    }
+
+    .calendar-day-dots {
+      display: flex;
+      gap: 3px;
+      position: absolute;
+      bottom: 4px;
+    }
+
+    .calendar-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background-color: var(--accent-purple);
+    }
+
+    .calendar-dot.dot-expense {
+      background-color: var(--warning-color);
+    }
+
+    .calendar-day-cell.selected .calendar-dot {
+      background-color: #1c1921;
+    }
+
+    .calendar-day-details {
+      margin-top: 16px;
+      background-color: var(--input-bg);
+      border-radius: 14px;
+      padding: 14px;
+      border: 1px solid var(--border-color);
+    }
+
+    /* PROGRESS & QUARTERS */
+    .quarter-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .quarter-tab-btn {
+      flex: 1;
+      padding: 8px;
+      text-align: center;
+      background: var(--input-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .quarter-tab-btn.active {
+      background: var(--accent-purple);
+      color: #1c1921;
+      border-color: var(--accent-purple);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      padding: 14px;
+      border-radius: 14px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--accent-purple-light);
+      margin-top: 4px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    /* NOTES & DISTILLATION */
+    .notes-filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .star-filter-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--input-bg);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .star-filter-btn.active {
+      background: var(--warning-bg);
+      color: var(--warning-color);
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+
+    .note-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+    }
+
+    .note-card.starred {
+      border-left: 3px solid var(--warning-color);
+    }
+
+    .note-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .note-tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 100px;
+      background: rgba(187, 134, 252, 0.1);
+      color: var(--accent-purple);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .note-star-toggle {
+      background: none;
+      border: none;
+      font-size: 16px;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .note-star-toggle.active {
+      color: var(--warning-color);
+    }
+
+    .note-content {
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text-muted);
+      white-space: pre-wrap;
+    }
+
+    /* TAB BAR */
+    .app-tabbar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 78px;
+      background-color: rgba(28, 25, 33, 0.95);
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+      border-top: 1px solid var(--border-accent);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding-top: 6px;
+      padding-bottom: calc(var(--safe-bottom) + 8px);
+      z-index: 50;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      opacity: 0.6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 9px;
+      font-weight: 600;
+      cursor: pointer;
+      flex: 1;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke-width: 2;
+      transition: transform 0.2s ease;
+      fill: none;
+    }
+
+    .tab-btn.active {
+      color: var(--accent-purple);
+      opacity: 1;
+    }
+
+    .tab-btn.active svg {
+      transform: translateY(-2px);
+    }
+
+    /* MODALS */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      z-index: 100;
+      display: flex;
+      align-items: flex-end;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      background-color: var(--card-bg);
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      border-top: 1px solid var(--border-color);
+      padding: 20px;
+      padding-bottom: calc(var(--safe-bottom) + 24px);
+      max-height: 85vh;
+      overflow-y: auto;
+      transform: translateY(100%);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .modal-overlay.open .modal-sheet {
+      transform: translateY(0);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: var(--input-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      background-color: var(--input-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 11px 14px;
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--accent-purple);
+    }
+
+    .form-textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    /* EMPTY STATE */
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+    }
+
+    .empty-icon {
+      font-size: 32px;
+      margin-bottom: 6px;
+      opacity: 0.6;
+    }
+
+    .empty-text {
+      font-size: 13px;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      top: calc(var(--safe-top) + 16px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background-color: var(--card-bg);
+      border: 1px solid var(--accent-purple);
+      color: var(--text-main);
+      padding: 10px 18px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="header-top-row">
+      <div class="header-title-group">
+        <span class="header-subtitle">
+          <span id="headerSubtitle">PROJECTS</span>
+          <span class="streak-badge" id="streakBadge">🔥 1 giorno</span>
+        </span>
+        <h1 class="header-title" id="headerTitle">Progetti & Azioni</h1>
+      </div>
+      <div class="header-actions">
+        <button class="header-btn" id="addBtn" aria-label="Aggiungi nuovo elemento">+</button>
+      </div>
+    </div>
+    
+    <!-- SPOTLIGHT SEARCH BAR -->
+    <div class="spotlight-box">
+      <span class="spotlight-icon">🔍</span>
+      <input type="text" class="spotlight-input" id="spotlightInput" placeholder="Cerca ovunque (Obiettivi, Spese, Note)..." />
+      <div class="spotlight-results" id="spotlightResults"></div>
+    </div>
+  </header>
+
+  <!-- MAIN VIEWPORT -->
+  <main class="app-main">
+
+    <!-- 1. PROJECTS TAB -->
+    <div id="view-projects" class="tab-view active">
+      <div class="section-block">
+        <div class="section-title">
+          <span>Obiettivi Attivi</span>
+          <span id="goalsCount">0</span>
+        </div>
+        <div id="goalsContainer"></div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-title">
+          <span>Appuntamenti & Scadenze</span>
+          <span id="appointmentsCount">0</span>
+        </div>
+        <div id="appointmentsContainer"></div>
+      </div>
+    </div>
+
+    <!-- 2. AREAS TAB -->
+    <div id="view-areas" class="tab-view">
+      <div class="section-block">
+        <div class="section-title">
+          <span>Gestione Spese & Budget</span>
+          <button class="btn btn-secondary" id="setBudgetBtn" style="padding: 4px 10px; font-size: 11px;">Imposta Budget</button>
+        </div>
+        <div class="expense-summary-card">
+          <div class="expense-flex-row">
+            <div class="expense-stat-group">
+              <span class="expense-total-label">Mese Corrente</span>
+              <span class="expense-total-amount" id="expenseMonthAmount">€ 0,00</span>
+            </div>
+            <div class="expense-stat-group" style="text-align: right;">
+              <span class="expense-total-label" style="color: var(--text-muted);">Budget Mensile</span>
+              <span style="font-size: 18px; font-weight: 700; color: var(--text-muted);" id="expenseBudgetDisplay">€ 500,00</span>
+            </div>
+          </div>
+          <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+            Totale Storico Accumulato: <strong id="expenseTotalAmount" style="color: var(--text-main);">€ 0,00</strong>
+          </div>
+          <div id="budgetAlertContainer"></div>
+        </div>
+        <div id="expensesContainer"></div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-title">Valori & Principi Guida</div>
+        <div id="valuesContainer"></div>
+      </div>
+    </div>
+
+    <!-- 3. CALENDARIO TAB -->
+    <div id="view-calendar" class="tab-view">
+      <div class="section-block">
+        <div class="section-title">Calendario Eventi & Attività</div>
+        <div class="calendar-card">
+          <div class="calendar-header">
+            <button class="calendar-nav-btn" id="calPrevBtn">&lt;</button>
+            <div class="calendar-month-title" id="calMonthTitle">Luglio 2026</div>
+            <button class="calendar-nav-btn" id="calNextBtn">&gt;</button>
+          </div>
+          <div class="calendar-weekdays">
+            <div>Lun</div><div>Mar</div><div>Mer</div><div>Gio</div><div>Ven</div><div>Sab</div><div>Dom</div>
+          </div>
+          <div class="calendar-days-grid" id="calDaysGrid"></div>
+        </div>
+        
+        <div class="calendar-day-details" id="calDayDetails">
+          <div style="font-size: 13px; font-weight: 700; color: var(--accent-purple); margin-bottom: 8px;" id="selectedDateTitle">
+            Seleziona un giorno dal calendario
+          </div>
+          <div id="selectedDateContent"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. PROGRESS & TRIMESTRI TAB -->
+    <div id="view-progress" class="tab-view">
+      <div class="section-block">
+        <div class="section-title">Statistiche & Gamification</div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Streak Giorni</div>
+            <div class="stat-value" id="statStreak">1 🔥</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Completamento</div>
+            <div class="stat-value" id="statCompletion">0%</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Progetti Conclusi</div>
+            <div class="stat-value" id="statDoneGoals">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Spesa Mese</div>
+            <div class="stat-value" id="statMonthExpense">€ 0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-title">Pianificazione Trimestrale</div>
+        <div class="quarter-tabs">
+          <button class="quarter-tab-btn active" data-q="Q1">Q1 (Gen-Mar)</button>
+          <button class="quarter-tab-btn" data-q="Q2">Q2 (Apr-Giug)</button>
+          <button class="quarter-tab-btn" data-q="Q3">Q3 (Lug-Set)</button>
+          <button class="quarter-tab-btn" data-q="Q4">Q4 (Ott-Dic)</button>
+        </div>
+        <div id="quarterGoalsContainer"></div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-title">Storico Obiettivi Completati (100%)</div>
+        <div id="archivedGoalsContainer"></div>
+      </div>
+    </div>
+
+    <!-- 5. RESOURCES TAB -->
+    <div id="view-resources" class="tab-view">
+      <div class="section-block">
+        <div class="notes-filter-bar">
+          <div class="section-title" style="margin-bottom: 0;">Pensieri & Note Rapide</div>
+          <button class="star-filter-btn" id="starFilterBtn">⭐ Solo Importanti</button>
+        </div>
+        <div id="notesContainer"></div>
+      </div>
+    </div>
+
+    <!-- 6. ARCHIVES & BACKUP TAB -->
+    <div id="view-archives" class="tab-view">
+      <div class="section-block">
+        <div class="section-title">Appuntamenti Archiviati</div>
+        <div id="archivedAppointmentsContainer"></div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-title">Esportazione & Backup Dati</div>
+        <div class="card" style="display: flex; flex-direction: column; gap: 12px;">
+          <p style="font-size: 13px; color: var(--text-muted); line-height: 1.4;">
+            Esporta ed importa i tuoi dati in formato JSON, oppure scarica tutte le note in formato Markdown (.md).
+          </p>
+          <button class="btn btn-primary btn-full" id="exportBackupBtn">
+            📥 Esporta Backup (JSON)
+          </button>
+          <button class="btn btn-secondary btn-full" id="exportMarkdownBtn">
+            📝 Esporta Note in Markdown (.md)
+          </button>
+          <button class="btn btn-secondary btn-full" id="importBackupTrigger">
+            📤 Importa Backup (JSON)
+          </button>
+          <input type="file" id="importBackupInput" accept=".json" style="display: none;" />
+          <button class="btn btn-danger btn-full" id="resetDataBtn" style="margin-top: 6px;">
+            ⚠️ Reset Completo Dati
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- TAB BAR -->
+  <nav class="app-tabbar">
+    <button class="tab-btn active" data-tab="projects">
+      <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+      <span>PROJECTS</span>
+    </button>
+    <button class="tab-btn" data-tab="areas">
+      <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path></svg>
+      <span>AREAS</span>
+    </button>
+    <button class="tab-btn" data-tab="calendar">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+      <span>CALENDAR</span>
+    </button>
+    <button class="tab-btn" data-tab="progress">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+      <span>PROGRESS</span>
+    </button>
+    <button class="tab-btn" data-tab="resources">
+      <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+      <span>RESOURCES</span>
+    </button>
+    <button class="tab-btn" data-tab="archives">
+      <svg viewBox="0 0 24 24"><polyline points="21 8 21 21 3 21 3 8"></polyline><rect x="1" y="3" width="22" height="5"></rect><line x1="10" y1="12" x2="14" y2="12"></line></svg>
+      <span>SETTINGS</span>
+    </button>
+  </nav>
+
+  <!-- MODAL ADD ITEM -->
+  <div class="modal-overlay" id="addModalOverlay">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">Nuovo Elemento</h2>
+        <button class="modal-close" id="modalCloseBtn">&times;</button>
+      </div>
+      <form id="modalForm">
+        <div id="modalFormFields"></div>
+        <button type="submit" class="btn btn-primary btn-full" style="margin-top: 16px;">Salva Elemento</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast" id="toast">Operazione completata</div>
+
+  <!-- VANILLA JAVASCRIPT ENGINE -->
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'PARA_SECOND_BRAIN_V2_DATA';
+
+      const DEFAULT_DATA = {
+        streakCount: 1,
+        lastActiveDate: new Date().toISOString().split('T')[0],
+        monthlyBudget: 500.00,
+        goals: [
+          {
+            id: 'g1',
+            title: 'Sviluppare PWA iOS Second Brain',
+            quarter: 'Q3',
+            createdAt: new Date().toISOString(),
+            archived: false,
+            subgoals: [
+              { text: 'Definire sistema PARA', done: true },
+              { text: 'Creare layout iOS Dark Minimalist', done: true },
+              { text: 'Implementare Calendario & Budget', done: true },
+              { text: 'Collaudare backup e persistenza', done: false }
+            ]
+          }
+        ],
+        appointments: [
+          {
+            id: 'a1',
+            title: 'Revisione Progetti Trimestrali',
+            date: new Date().toISOString().split('T')[0],
+            time: '16:00',
+            archived: false
+          }
+        ],
+        expenses: [
+          {
+            id: 'e1',
+            amount: 14.99,
+            category: 'Strumenti',
+            note: 'Abbonamento cloud storage',
+            date: new Date().toISOString().split('T')[0]
+          }
+        ],
+        values: [
+          {
+            id: 'v1',
+            title: 'Chiarezza mentale prima della velocità',
+            description: 'Organizzare pensieri ed energie prima di agire.'
+          }
+        ],
+        notes: [
+          {
+            id: 'n1',
+            text: 'Il metodo PARA (Projects, Areas, Resources, Archives) consente di categorizzare la conoscenza personale in base al livello di azionabilità immediata.',
+            tag: 'Metodo',
+            starred: true,
+            timestamp: new Date().toLocaleDateString('it-IT', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+            date: new Date().toISOString().split('T')[0]
+          }
+        ]
+      };
+
+      // APP STATE
+      let state = loadData();
+      let currentTab = 'projects';
+      let selectedQuarter = 'Q3';
+      let calViewDate = new Date();
+      let selectedCalDateStr = new Date().toISOString().split('T')[0];
+      let starFilterActive = false;
+
+      // UPDATE STREAK ON INITIAL LOAD
+      updateStreak();
+
+      // DOM ELEMENTS
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const tabViews = document.querySelectorAll('.tab-view');
+      const headerTitle = document.getElementById('headerTitle');
+      const headerSubtitle = document.getElementById('headerSubtitle');
+      const streakBadge = document.getElementById('streakBadge');
+      const addBtn = document.getElementById('addBtn');
+      const toast = document.getElementById('toast');
+
+      const spotlightInput = document.getElementById('spotlightInput');
+      const spotlightResults = document.getElementById('spotlightResults');
+
+      const addModalOverlay = document.getElementById('addModalOverlay');
+      const modalCloseBtn = document.getElementById('modalCloseBtn');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalForm = document.getElementById('modalForm');
+      const modalFormFields = document.getElementById('modalFormFields');
+
+      // CONTAINERS
+      const goalsContainer = document.getElementById('goalsContainer');
+      const goalsCount = document.getElementById('goalsCount');
+      const appointmentsContainer = document.getElementById('appointmentsContainer');
+      const appointmentsCount = document.getElementById('appointmentsCount');
+      const expensesContainer = document.getElementById('expensesContainer');
+      const expenseMonthAmount = document.getElementById('expenseMonthAmount');
+      const expenseTotalAmount = document.getElementById('expenseTotalAmount');
+      const expenseBudgetDisplay = document.getElementById('expenseBudgetDisplay');
+      const budgetAlertContainer = document.getElementById('budgetAlertContainer');
+      const valuesContainer = document.getElementById('valuesContainer');
+      const notesContainer = document.getElementById('notesContainer');
+      const archivedGoalsContainer = document.getElementById('archivedGoalsContainer');
+      const archivedAppointmentsContainer = document.getElementById('archivedAppointmentsContainer');
+      const setBudgetBtn = document.getElementById('setBudgetBtn');
+      const starFilterBtn = document.getElementById('starFilterBtn');
+
+      // CALENDAR ELEMENTS
+      const calPrevBtn = document.getElementById('calPrevBtn');
+      const calNextBtn = document.getElementById('calNextBtn');
+      const calMonthTitle = document.getElementById('calMonthTitle');
+      const calDaysGrid = document.getElementById('calDaysGrid');
+      const calDayDetails = document.getElementById('calDayDetails');
+      const selectedDateTitle = document.getElementById('selectedDateTitle');
+      const selectedDateContent = document.getElementById('selectedDateContent');
+
+      // PROGRESS & STATS
+      const statStreak = document.getElementById('statStreak');
+      const statCompletion = document.getElementById('statCompletion');
+      const statDoneGoals = document.getElementById('statDoneGoals');
+      const statMonthExpense = document.getElementById('statMonthExpense');
+      const quarterGoalsContainer = document.getElementById('quarterGoalsContainer');
+
+      // BACKUP BUTTONS
+      const exportBackupBtn = document.getElementById('exportBackupBtn');
+      const exportMarkdownBtn = document.getElementById('exportMarkdownBtn');
+      const importBackupTrigger = document.getElementById('importBackupTrigger');
+      const importBackupInput = document.getElementById('importBackupInput');
+      const resetDataBtn = document.getElementById('resetDataBtn');
+
+      // INIT
+      init();
+
+      function init() {
+        bindEvents();
+        renderAll();
+      }
+
+      function loadData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {
+          console.error('Err load localStorage:', e);
+        }
+        return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      }
+
+      function saveData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          console.error('Err save localStorage:', e);
+        }
+      }
+
+      function updateStreak() {
+        const todayStr = new Date().toISOString().split('T')[0];
+        if (!state.lastActiveDate) {
+          state.lastActiveDate = todayStr;
+          state.streakCount = 1;
+        } else if (state.lastActiveDate !== todayStr) {
+          const lastDate = new Date(state.lastActiveDate);
+          const today = new Date(todayStr);
+          const diffDays = Math.round((today - lastDate) / (1000 * 60 * 60 * 24));
+          if (diffDays === 1) {
+            state.streakCount = (state.streakCount || 0) + 1;
+          } else if (diffDays > 1) {
+            state.streakCount = 1;
+          }
+          state.lastActiveDate = todayStr;
+          saveData();
+        }
+      }
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2200);
+      }
+
+      function bindEvents() {
+        tabBtns.forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+        });
+
+        addBtn.addEventListener('click', openAddModal);
+        modalCloseBtn.addEventListener('click', closeModal);
+        addModalOverlay.addEventListener('click', e => {
+          if (e.target === addModalOverlay) closeModal();
+        });
+
+        modalForm.addEventListener('submit', handleFormSubmit);
+
+        spotlightInput.addEventListener('input', handleSpotlight);
+        document.addEventListener('click', e => {
+          if (!spotlightInput.contains(e.target) && !spotlightResults.contains(e.target)) {
+            spotlightResults.classList.remove('active');
+          }
+        });
+
+        setBudgetBtn.addEventListener('click', promptSetBudget);
+        starFilterBtn.addEventListener('click', () => {
+          starFilterActive = !starFilterActive;
+          starFilterBtn.classList.toggle('active', starFilterActive);
+          renderNotes();
+        });
+
+        // Calendar Nav
+        calPrevBtn.addEventListener('click', () => {
+          calViewDate.setMonth(calViewDate.getMonth() - 1);
+          renderCalendar();
+        });
+        calNextBtn.addEventListener('click', () => {
+          calViewDate.setMonth(calViewDate.getMonth() + 1);
+          renderCalendar();
+        });
+
+        // Quarter Tabs
+        document.querySelectorAll('.quarter-tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.quarter-tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            selectedQuarter = btn.getAttribute('data-q');
+            renderQuarterGoals();
+          });
+        });
+
+        // Backup Actions
+        exportBackupBtn.addEventListener('click', exportBackup);
+        exportMarkdownBtn.addEventListener('click', exportMarkdownNotes);
+        importBackupTrigger.addEventListener('click', () => importBackupInput.click());
+        importBackupInput.addEventListener('change', importBackup);
+        resetDataBtn.addEventListener('click', resetData);
+      }
+
+      function switchTab(tabKey) {
+        currentTab = tabKey;
+        tabBtns.forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === tabKey));
+        tabViews.forEach(v => v.classList.toggle('active', v.id === `view-${tabKey}`));
+
+        const titles = {
+          projects: { sub: 'PROJECTS', main: 'Progetti & Azioni' },
+          areas: { sub: 'AREAS', main: 'Aree di Mantenimento' },
+          calendar: { sub: 'CALENDAR', main: 'Calendario Attività' },
+          progress: { sub: 'PROGRESS', main: 'Trimestri & Statistiche' },
+          resources: { sub: 'RESOURCES', main: 'Risorse & Note' },
+          archives: { sub: 'SETTINGS', main: 'Archivio & Backup' }
+        };
+
+        if (titles[tabKey]) {
+          headerSubtitle.textContent = titles[tabKey].sub;
+          headerTitle.textContent = titles[tabKey].main;
+        }
+
+        addBtn.style.display = (tabKey === 'archives' || tabKey === 'calendar' || tabKey === 'progress') ? 'none' : 'flex';
+      }
+
+      function renderAll() {
+        streakBadge.textContent = `🔥 ${state.streakCount || 1} giorn${(state.streakCount || 1) === 1 ? 'o' : 'i'}`;
+        renderGoals();
+        renderAppointments();
+        renderExpenses();
+        renderValues();
+        renderCalendar();
+        renderStatsAndProgress();
+        renderNotes();
+        renderArchived();
+      }
+
+      /* ==========================================================================
+         SPOTLIGHT GLOBAL SEARCH
+         ========================================================================== */
+      function handleSpotlight() {
+        const query = spotlightInput.value.toLowerCase().trim();
+        if (!query) {
+          spotlightResults.classList.remove('active');
+          return;
+        }
+
+        const matches = [];
+
+        // Search Goals
+        state.goals.forEach(g => {
+          if (g.title.toLowerCase().includes(query)) {
+            matches.push({ type: 'Obiettivo', text: g.title, tab: 'projects' });
+          }
+        });
+
+        // Search Appointments
+        state.appointments.forEach(a => {
+          if (a.title.toLowerCase().includes(query)) {
+            matches.push({ type: 'Evento', text: `${a.title} (${formatDateStr(a.date)})`, tab: 'projects' });
+          }
+        });
+
+        // Search Expenses
+        state.expenses.forEach(e => {
+          if ((e.note || '').toLowerCase().includes(query) || (e.category || '').toLowerCase().includes(query)) {
+            matches.push({ type: 'Spesa', text: `€${parseFloat(e.amount).toFixed(2)} - ${e.note || e.category}`, tab: 'areas' });
+          }
+        });
+
+        // Search Notes
+        state.notes.forEach(n => {
+          if (n.text.toLowerCase().includes(query)) {
+            matches.push({ type: 'Nota', text: n.text.substring(0, 45) + '...', tab: 'resources' });
+          }
+        });
+
+        if (matches.length === 0) {
+          spotlightResults.innerHTML = `<div class="spotlight-item" style="color: var(--text-muted); font-size: 13px;">Nessun risultato trovato</div>`;
+        } else {
+          spotlightResults.innerHTML = matches.slice(0, 8).map(m => `
+            <div class="spotlight-item" data-tab="${m.tab}">
+              <span style="font-size: 13px; font-weight: 500;">${escapeHtml(m.text)}</span>
+              <span class="spotlight-item-type">${m.type}</span>
+            </div>
+          `).join('');
+
+          spotlightResults.querySelectorAll('.spotlight-item').forEach(el => {
+            el.addEventListener('click', () => {
+              const targetTab = el.getAttribute('data-tab');
+              if (targetTab) switchTab(targetTab);
+              spotlightResults.classList.remove('active');
+              spotlightInput.value = '';
+            });
+          });
+        }
+
+        spotlightResults.classList.add('active');
+      }
+
+      /* ==========================================================================
+         1. PROJECTS
+         ========================================================================== */
+      function renderGoals() {
+        const activeGoals = state.goals.filter(g => !g.archived);
+        goalsCount.textContent = activeGoals.length;
+
+        if (activeGoals.length === 0) {
+          goalsContainer.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">🎯</div>
+              <div class="empty-text">Nessun obiettivo attivo. Tocca '+' per aggiungerne uno.</div>
+            </div>`;
+          return;
+        }
+
+        goalsContainer.innerHTML = activeGoals.map(goal => {
+          const completedCount = goal.subgoals.filter(s => s.done).length;
+          const progressPercent = completedCount * 25;
+
+          const subgoalsHtml = goal.subgoals.map((sub, idx) => `
+            <div class="subgoal-item ${sub.done ? 'checked' : ''}" data-goal-id="${goal.id}" data-sub-idx="${idx}">
+              <div class="custom-checkbox">${sub.done ? '✓' : ''}</div>
+              <span>${escapeHtml(sub.text)}</span>
+            </div>
+          `).join('');
+
+          const isDone = progressPercent === 100;
+
+          return `
+            <div class="card">
+              <div class="goal-header">
+                <div class="goal-title">${escapeHtml(goal.title)}</div>
+                <div class="goal-tags">
+                  <span class="quarter-badge">${goal.quarter || 'Q3'}</span>
+                  <span class="goal-badge">${progressPercent}%</span>
+                </div>
+              </div>
+              <div class="progress-bar-container">
+                <div class="progress-bar-fill" style="width: ${progressPercent}%;"></div>
+              </div>
+              <div class="subgoals-grid">${subgoalsHtml}</div>
+              <div class="goal-actions">
+                ${isDone ? `
+                  <button class="btn btn-primary btn-archive-goal" data-id="${goal.id}">
+                    📦 Archivia (100%)
+                  </button>
+                ` : ''}
+                <button class="btn btn-danger btn-delete-goal" data-id="${goal.id}">
+                  Elimina
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        goalsContainer.querySelectorAll('.subgoal-item').forEach(item => {
+          item.addEventListener('click', () => {
+            const goalId = item.getAttribute('data-goal-id');
+            const subIdx = parseInt(item.getAttribute('data-sub-idx'), 10);
+            toggleSubgoal(goalId, subIdx);
+          });
+        });
+
+        goalsContainer.querySelectorAll('.btn-archive-goal').forEach(btn => {
+          btn.addEventListener('click', () => archiveGoal(btn.getAttribute('data-id')));
+        });
+
+        goalsContainer.querySelectorAll('.btn-delete-goal').forEach(btn => {
+          btn.addEventListener('click', () => deleteGoal(btn.getAttribute('data-id')));
+        });
+      }
+
+      function toggleSubgoal(goalId, subIdx) {
+        const goal = state.goals.find(g => g.id === goalId);
+        if (goal && goal.subgoals[subIdx] !== undefined) {
+          goal.subgoals[subIdx].done = !goal.subgoals[subIdx].done;
+          saveData();
+          renderGoals();
+          renderStatsAndProgress();
+          renderQuarterGoals();
+          
+          if (goal.subgoals.filter(s => s.done).length === 4) {
+            showToast('🎉 Obiettivo completato al 100%!');
+          }
+        }
+      }
+
+      function archiveGoal(goalId) {
+        const goal = state.goals.find(g => g.id === goalId);
+        if (goal) {
+          goal.archived = true;
+          saveData();
+          renderGoals();
+          renderStatsAndProgress();
+          renderArchived();
+          showToast('Obiettivo spostato in Archivio');
+        }
+      }
+
+      function deleteGoal(goalId) {
+        if (confirm('Eliminare definitivamente questo obiettivo?')) {
+          state.goals = state.goals.filter(g => g.id !== goalId);
+          saveData();
+          renderGoals();
+          renderStatsAndProgress();
+          showToast('Obiettivo eliminato');
+        }
+      }
+
+      function renderAppointments() {
+        const activeAppts = state.appointments.filter(a => !a.archived);
+        activeAppts.sort((a, b) => new Date(`${a.date}T${a.time || '00:00'}`) - new Date(`${b.date}T${b.time || '00:00'}`));
+
+        appointmentsCount.textContent = activeAppts.length;
+        const todayStr = new Date().toISOString().split('T')[0];
+
+        if (activeAppts.length === 0) {
+          appointmentsContainer.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">📅</div>
+              <div class="empty-text">Nessun appuntamento in programma.</div>
+            </div>`;
+          return;
+        }
+
+        appointmentsContainer.innerHTML = activeAppts.map(appt => {
+          const isToday = appt.date === todayStr;
+          return `
+            <div class="card event-card">
+              <div class="event-info">
+                <div class="event-title">
+                  ${escapeHtml(appt.title)}
+                  ${isToday ? '<span class="badge-today">OGGI</span>' : ''}
+                </div>
+                <div class="event-time">
+                  ⏱️ ${formatDateStr(appt.date)} - ${appt.time || 'Tutto il giorno'}
+                </div>
+              </div>
+              <div style="display: flex; gap: 6px;">
+                <button class="btn btn-secondary btn-archive-appt" data-id="${appt.id}" style="padding: 6px 10px; font-size: 11px;">
+                  Archivia
+                </button>
+                <button class="btn btn-danger btn-delete-appt" data-id="${appt.id}" style="padding: 6px 10px; font-size: 11px;">
+                  ✕
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        appointmentsContainer.querySelectorAll('.btn-archive-appt').forEach(btn => {
+          btn.addEventListener('click', () => archiveAppointment(btn.getAttribute('data-id')));
+        });
+
+        appointmentsContainer.querySelectorAll('.btn-delete-appt').forEach(btn => {
+          btn.addEventListener('click', () => deleteAppointment(btn.getAttribute('data-id')));
+        });
+      }
+
+      function archiveAppointment(id) {
+        const appt = state.appointments.find(a => a.id === id);
+        if (appt) {
+          appt.archived = true;
+          saveData();
+          renderAppointments();
+          renderArchived();
+          showToast('Appuntamento archiviato');
+        }
+      }
+
+      function deleteAppointment(id) {
+        state.appointments = state.appointments.filter(a => a.id !== id);
+        saveData();
+        renderAppointments();
+        showToast('Appuntamento eliminato');
+      }
+
+      /* ==========================================================================
+         2. AREAS (EXPENSES & BUDGET)
+         ========================================================================== */
+      function renderExpenses() {
+        const now = new Date();
+        const currentYear = now.getFullYear();
+        const currentMonth = now.getMonth();
+
+        let monthTotal = 0;
+        let totalHistorical = 0;
+
+        state.expenses.forEach(e => {
+          const amt = parseFloat(e.amount) || 0;
+          totalHistorical += amt;
+          const d = new Date(e.date || Date.now());
+          if (d.getFullYear() === currentYear && d.getMonth() === currentMonth) {
+            monthTotal += amt;
+          }
+        });
+
+        const budget = parseFloat(state.monthlyBudget) || 500.00;
+
+        expenseMonthAmount.textContent = `€ ${monthTotal.toFixed(2)}`;
+        expenseTotalAmount.textContent = `€ ${totalHistorical.toFixed(2)}`;
+        expenseBudgetDisplay.textContent = `€ ${budget.toFixed(2)}`;
+
+        // Budget Alert
+        if (monthTotal > budget) {
+          budgetAlertContainer.innerHTML = `
+            <div class="budget-alert-banner">
+              ⚠️ Attenzione: Budget mensile superato! (€ ${monthTotal.toFixed(2)} / € ${budget.toFixed(2)})
+            </div>
+          `;
+        } else {
+          budgetAlertContainer.innerHTML = '';
+        }
+
+        if (state.expenses.length === 0) {
+          expensesContainer.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">💳</div>
+              <div class="empty-text">Nessuna spesa registrata.</div>
+            </div>`;
+          return;
+        }
+
+        const sortedExpenses = [...state.expenses].reverse();
+
+        expensesContainer.innerHTML = sortedExpenses.map(exp => `
+          <div class="card expense-item">
+            <div>
+              <span class="expense-category-tag">${escapeHtml(exp.category || 'Generale')}</span>
+              <div style="font-size: 15px; font-weight: 600;">${escapeHtml(exp.note || 'Spesa')}</div>
+              <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">
+                ${formatDateStr(exp.date)}
+              </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <div class="expense-amount">€ ${parseFloat(exp.amount).toFixed(2)}</div>
+              <button class="btn btn-danger btn-delete-expense" data-id="${exp.id}" style="padding: 5px 8px; font-size: 11px;">
+                ✕
+              </button>
+            </div>
+          </div>
+        `).join('');
+
+        expensesContainer.querySelectorAll('.btn-delete-expense').forEach(btn => {
+          btn.addEventListener('click', () => deleteExpense(btn.getAttribute('data-id')));
+        });
+      }
+
+      function promptSetBudget() {
+        const current = state.monthlyBudget || 500;
+        const val = prompt('Inserisci il tuo budget mensile (€):', current);
+        if (val !== null) {
+          const parsed = parseFloat(val);
+          if (!isNaN(parsed) && parsed >= 0) {
+            state.monthlyBudget = parsed;
+            saveData();
+            renderExpenses();
+            renderStatsAndProgress();
+            showToast('Budget mensile aggiornato');
+          }
+        }
+      }
+
+      function deleteExpense(id) {
+        state.expenses = state.expenses.filter(e => e.id !== id);
+        saveData();
+        renderExpenses();
+        renderStatsAndProgress();
+        showToast('Spesa eliminata');
+      }
+
+      function renderValues() {
+        if (state.values.length === 0) {
+          valuesContainer.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">💎</div>
+              <div class="empty-text">Nessun valore o principio guida registrato.</div>
+            </div>`;
+          return;
+        }
+
+        valuesContainer.innerHTML = state.values.map(val => `
+          <div class="card value-card">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+              <div class="value-title">${escapeHtml(val.title)}</div>
+              <button class="btn btn-danger btn-delete-value" data-id="${val.id}" style="padding: 4px 8px; font-size: 10px;">
+                ✕
+              </button>
+            </div>
+            <div class="value-desc">${escapeHtml(val.description)}</div>
+          </div>
+        `).join('');
+
+        valuesContainer.querySelectorAll('.btn-delete-value').forEach(btn => {
+          btn.addEventListener('click', () => deleteValue(btn.getAttribute('data-id')));
+        });
+      }
+
+      function deleteValue(id) {
+        state.values = state.values.filter(v => v.id !== id);
+        saveData();
+        renderValues();
+        showToast('Valore eliminato');
+      }
+
+      /* ==========================================================================
+         3. CALENDAR
+         ========================================================================== */
+      function renderCalendar() {
+        const year = calViewDate.getFullYear();
+        const month = calViewDate.getMonth();
+
+        const monthNames = [
+          'Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno',
+          'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'
+        ];
+
+        calMonthTitle.textContent = `${monthNames[month]} ${year}`;
+
+        const firstDayOfMonth = new Date(year, month, 1);
+        let startingDay = firstDayOfMonth.getDay() - 1; // 0 for Monday
+        if (startingDay < 0) startingDay = 6;
+
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const daysInPrevMonth = new Date(year, month, 0).getDate();
+
+        let gridHtml = '';
+
+        // Previous month days
+        for (let i = startingDay - 1; i >= 0; i--) {
+          gridHtml += `<div class="calendar-day-cell other-month">${daysInPrevMonth - i}</div>`;
+        }
+
+        const todayStr = new Date().toISOString().split('T')[0];
+
+        // Current month days
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+
+          const hasAppts = state.appointments.some(a => a.date === dateStr);
+          const hasExpenses = state.expenses.some(e => e.date === dateStr);
+          const hasNotes = state.notes.some(n => n.date === dateStr);
+
+          const isToday = dateStr === todayStr;
+          const isSelected = dateStr === selectedCalDateStr;
+
+          let dotsHtml = '';
+          if (hasAppts) dotsHtml += `<div class="calendar-dot"></div>`;
+          if (hasExpenses) dotsHtml += `<div class="calendar-dot dot-expense"></div>`;
+          if (hasNotes) dotsHtml += `<div class="calendar-dot"></div>`;
+
+          gridHtml += `
+            <div class="calendar-day-cell ${isToday ? 'today' : ''} ${isSelected ? 'selected' : ''}" data-date="${dateStr}">
+              <span>${d}</span>
+              <div class="calendar-day-dots">${dotsHtml}</div>
+            </div>
+          `;
+        }
+
+        calDaysGrid.innerHTML = gridHtml;
+
+        calDaysGrid.querySelectorAll('.calendar-day-cell[data-date]').forEach(cell => {
+          cell.addEventListener('click', () => {
+            selectedCalDateStr = cell.getAttribute('data-date');
+            renderCalendar();
+            renderCalendarDayDetails(selectedCalDateStr);
+          });
+        });
+
+        renderCalendarDayDetails(selectedCalDateStr);
+      }
+
+      function renderCalendarDayDetails(dateStr) {
+        selectedDateTitle.textContent = `Dettagli per il ${formatDateStr(dateStr)}`;
+
+        const dayAppts = state.appointments.filter(a => a.date === dateStr);
+        const dayExpenses = state.expenses.filter(e => e.date === dateStr);
+        const dayNotes = state.notes.filter(n => n.date === dateStr);
+
+        if (dayAppts.length === 0 && dayExpenses.length === 0 && dayNotes.length === 0) {
+          selectedDateContent.innerHTML = `<div style="font-size: 13px; color: var(--text-muted);">Nessuna attività registrata in questa data.</div>`;
+          return;
+        }
+
+        let html = '';
+
+        if (dayAppts.length > 0) {
+          html += `<div style="font-weight: 700; font-size: 12px; color: var(--accent-purple); margin-bottom: 6px;">📅 APPUNTAMENTI:</div>`;
+          dayAppts.forEach(a => {
+            html += `<div style="font-size: 13px; margin-bottom: 4px;">• ${escapeHtml(a.title)} (${a.time || 'Tutto il giorno'})</div>`;
+          });
+        }
+
+        if (dayExpenses.length > 0) {
+          const sum = dayExpenses.reduce((s, e) => s + (parseFloat(e.amount) || 0), 0);
+          html += `<div style="font-weight: 700; font-size: 12px; color: var(--warning-color); margin-top: 8px; margin-bottom: 6px;">💳 SPESE (Tot: €${sum.toFixed(2)}):</div>`;
+          dayExpenses.forEach(e => {
+            html += `<div style="font-size: 13px; margin-bottom: 4px;">• €${parseFloat(e.amount).toFixed(2)} - ${escapeHtml(e.note || e.category)}</div>`;
+          });
+        }
+
+        if (dayNotes.length > 0) {
+          html += `<div style="font-weight: 700; font-size: 12px; color: var(--accent-purple-light); margin-top: 8px; margin-bottom: 6px;">💡 NOTE CATTURATE:</div>`;
+          dayNotes.forEach(n => {
+            html += `<div style="font-size: 13px; margin-bottom: 4px;">• ${escapeHtml(n.text.substring(0, 60))}...</div>`;
+          });
+        }
+
+        selectedDateContent.innerHTML = html;
+      }
+
+      /* ==========================================================================
+         4. PROGRESS & TRIMESTRI
+         ========================================================================== */
+      function renderStatsAndProgress() {
+        statStreak.textContent = `${state.streakCount || 1} 🔥`;
+
+        const totalGoals = state.goals.length;
+        const doneGoals = state.goals.filter(g => g.archived || g.subgoals.filter(s => s.done).length === 4).length;
+        const rate = totalGoals > 0 ? Math.round((doneGoals / totalGoals) * 100) : 0;
+
+        statCompletion.textContent = `${rate}%`;
+        statDoneGoals.textContent = doneGoals;
+
+        const now = new Date();
+        const currentYear = now.getFullYear();
+        const currentMonth = now.getMonth();
+        let monthExpense = 0;
+
+        state.expenses.forEach(e => {
+          const d = new Date(e.date || Date.now());
+          if (d.getFullYear() === currentYear && d.getMonth() === currentMonth) {
+            monthExpense += (parseFloat(e.amount) || 0);
+          }
+        });
+
+        statMonthExpense.textContent = `€ ${monthExpense.toFixed(0)}`;
+
+        renderQuarterGoals();
+      }
+
+      function renderQuarterGoals() {
+        const qGoals = state.goals.filter(g => (g.quarter || 'Q3') === selectedQuarter);
+
+        if (qGoals.length === 0) {
+          quarterGoalsContainer.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-text">Nessun obiettivo pianificato per il trimestre ${selectedQuarter}.</div>
+            </div>`;
+          return;
+        }
+
+        quarterGoalsContainer.innerHTML = qGoals.map(g => {
+          const doneCount = g.subgoals.filter(s => s.done).length;
+          const pct = doneCount * 25;
+
+          return `
+            <div class="card" style="margin-bottom: 10px;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="font-weight: 600; font-size: 15px;">${escapeHtml(g.title)}</div>
+                <span class="goal-badge">${pct}%</span>
+              </div>
+              <div class="progress-bar-container" style="margin: 8px 0 0 0;">
+                <div class="progress-bar-fill" style="width: ${pct}%;"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      /* ==========================================================================
+         5. RESOURCES & NOTES
+         ========================================================================== */
+      function renderNotes() {
+        let filteredNotes = [...state.notes];
+
+        if (starFilterActive) {
+          filteredNotes = filteredNotes.filter(n => n.starred);
+        }
+
+        filteredNotes.reverse();
+
+        if (filteredNotes.length === 0) {
+          notesContainer.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">💡</div>
+              <div class="empty-text">${starFilterActive ? 'Nessuna nota contrassegnata come importante ⭐.' : 'Nessuna nota catturata.'}</div>
+            </div>`;
+          return;
+        }
+
+        notesContainer.innerHTML = filteredNotes.map(note => `
+          <div class="card note-card ${note.starred ? 'starred' : ''}">
+            <div class="note-header">
+              <span class="note-tag">${escapeHtml(note.tag || 'Nota')}</span>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <button class="note-star-toggle ${note.starred ? 'active' : ''}" data-id="${note.id}">
+                  ${note.starred ? '★' : '☆'}
+                </button>
+                <span>${note.timestamp}</span>
+              </div>
+            </div>
+            <div class="note-content">${escapeHtml(note.text)}</div>
+            <div style="display: flex; justify-content: flex-end; margin-top: 4px;">
+              <button class="btn btn-danger btn-delete-note" data-id="${note.id}" style="padding: 4px 10px; font-size: 11px;">
+                Elimina
+              </button>
+            </div>
+          </div>
+        `).join('');
+
+        notesContainer.querySelectorAll('.note-star-toggle').forEach(btn => {
+          btn.addEventListener('click', () => toggleNoteStar(btn.getAttribute('data-id')));
+        });
+
+        notesContainer.querySelectorAll('.btn-delete-note').forEach(btn => {
+          btn.addEventListener('click', () => deleteNote(btn.getAttribute('data-id')));
+        });
+      }
+
+      function toggleNoteStar(id) {
+        const note = state.notes.find(n => n.id === id);
+        if (note) {
+          note.starred = !note.starred;
+          saveData();
+          renderNotes();
+        }
+      }
+
+      function deleteNote(id) {
+        state.notes = state.notes.filter(n => n.id !== id);
+        saveData();
+        renderNotes();
+        showToast('Nota eliminata');
+      }
+
+      /* ==========================================================================
+         6. ARCHIVES
+         ========================================================================== */
+      function renderArchived() {
+        const archivedGoals = state.goals.filter(g => g.archived);
+        if (archivedGoals.length === 0) {
+          archivedGoalsContainer.innerHTML = `<div class="empty-state" style="padding: 12px;"><div class="empty-text">Nessun obiettivo archiviato.</div></div>`;
+        } else {
+          archivedGoalsContainer.innerHTML = archivedGoals.map(goal => `
+            <div class="card" style="opacity: 0.85;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div class="goal-title">${escapeHtml(goal.title)}</div>
+                <span class="goal-badge" style="background: var(--success-bg); color: var(--success-color);">100% Completato</span>
+              </div>
+              <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px;">
+                <button class="btn btn-secondary btn-unarchive-goal" data-id="${goal.id}" style="padding: 5px 10px; font-size: 11px;">Ripristina</button>
+                <button class="btn btn-danger btn-delete-goal-perm" data-id="${goal.id}" style="padding: 5px 10px; font-size: 11px;">Elimina</button>
+              </div>
+            </div>
+          `).join('');
+
+          archivedGoalsContainer.querySelectorAll('.btn-unarchive-goal').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const g = state.goals.find(x => x.id === btn.getAttribute('data-id'));
+              if (g) { g.archived = false; saveData(); renderGoals(); renderArchived(); renderStatsAndProgress(); showToast('Obiettivo ripristinato'); }
+            });
+          });
+
+          archivedGoalsContainer.querySelectorAll('.btn-delete-goal-perm').forEach(btn => {
+            btn.addEventListener('click', () => deleteGoal(btn.getAttribute('data-id')));
+          });
+        }
+
+        const archivedAppts = state.appointments.filter(a => a.archived);
+        if (archivedAppts.length === 0) {
+          archivedAppointmentsContainer.innerHTML = `<div class="empty-state" style="padding: 12px;"><div class="empty-text">Nessun appuntamento archiviato.</div></div>`;
+        } else {
+          archivedAppointmentsContainer.innerHTML = archivedAppts.map(appt => `
+            <div class="card event-card" style="opacity: 0.85;">
+              <div class="event-info">
+                <div class="event-title">${escapeHtml(appt.title)}</div>
+                <div class="event-time">${formatDateStr(appt.date)} - ${appt.time || 'Tutto il giorno'}</div>
+              </div>
+              <div style="display: flex; gap: 6px;">
+                <button class="btn btn-secondary btn-unarchive-appt" data-id="${appt.id}" style="padding: 5px 10px; font-size: 11px;">Ripristina</button>
+                <button class="btn btn-danger btn-delete-appt" data-id="${appt.id}" style="padding: 5px 10px; font-size: 11px;">✕</button>
+              </div>
+            </div>
+          `).join('');
+
+          archivedAppointmentsContainer.querySelectorAll('.btn-unarchive-appt').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const a = state.appointments.find(x => x.id === btn.getAttribute('data-id'));
+              if (a) { a.archived = false; saveData(); renderAppointments(); renderArchived(); showToast('Appuntamento ripristinato'); }
+            });
+          });
+
+          archivedAppointmentsContainer.querySelectorAll('.btn-delete-appt').forEach(btn => {
+            btn.addEventListener('click', () => deleteAppointment(btn.getAttribute('data-id')));
+          });
+        }
+      }
+
+      /* ==========================================================================
+         MODAL & FORM SUBMIT
+         ========================================================================== */
+      function openAddModal() {
+        modalFormFields.innerHTML = '';
+
+        if (currentTab === 'projects') {
+          modalTitle.textContent = 'Nuovo Obiettivo o Evento';
+          modalFormFields.innerHTML = `
+            <div class="form-group">
+              <label class="form-label">Tipo Elemento</label>
+              <select class="form-select" id="projectTypeSelect">
+                <option value="goal">🎯 Obiettivo (con 4 Sotto-Obiettivi)</option>
+                <option value="appointment">📅 Appuntamento / Scadenza</option>
+              </select>
+            </div>
+            <div id="dynamicProjectFields">${getGoalFieldsHtml()}</div>
+          `;
+
+          setTimeout(() => {
+            const select = document.getElementById('projectTypeSelect');
+            if (select) {
+              select.addEventListener('change', (e) => {
+                const container = document.getElementById('dynamicProjectFields');
+                container.innerHTML = e.target.value === 'goal' ? getGoalFieldsHtml() : getAppointmentFieldsHtml();
+              });
+            }
+          }, 50);
+
+        } else if (currentTab === 'areas') {
+          modalTitle.textContent = 'Nuova Spesa o Valore';
+          modalFormFields.innerHTML = `
+            <div class="form-group">
+              <label class="form-label">Tipo Elemento</label>
+              <select class="form-select" id="areaTypeSelect">
+                <option value="expense">💳 Spesa</option>
+                <option value="value">💎 Valore / Principio Guida</option>
+              </select>
+            </div>
+            <div id="dynamicAreaFields">${getExpenseFieldsHtml()}</div>
+          `;
+
+          setTimeout(() => {
+            const select = document.getElementById('areaTypeSelect');
+            if (select) {
+              select.addEventListener('change', (e) => {
+                const container = document.getElementById('dynamicAreaFields');
+                container.innerHTML = e.target.value === 'expense' ? getExpenseFieldsHtml() : getValueFieldsHtml();
+              });
+            }
+          }, 50);
+
+        } else if (currentTab === 'resources') {
+          modalTitle.textContent = 'Nuovo Pensiero / Nota';
+          modalFormFields.innerHTML = `
+            <div class="form-group">
+              <label class="form-label">Categoria / Tag</label>
+              <select class="form-select" id="noteTag">
+                <option value="Pensiero">💡 Pensiero</option>
+                <option value="Citazione">Format Citazione</option>
+                <option value="Riflessione">🧠 Riflessione</option>
+                <option value="Risorsa">🔗 Risorsa / Link</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Contenuto Nota</label>
+              <textarea class="form-textarea" id="noteText" placeholder="Scrivi qui i tuoi pensieri..." required></textarea>
+            </div>
+          `;
+        }
+
+        addModalOverlay.classList.add('open');
+      }
+
+      function closeModal() {
+        addModalOverlay.classList.remove('open');
+      }
+
+      function getGoalFieldsHtml() {
+        return `
+          <div class="form-group">
+            <label class="form-label">Titolo Obiettivo</label>
+            <input type="text" class="form-input" id="goalTitle" placeholder="Es. Lanciare nuovo progetto" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Trimestre</label>
+            <select class="form-select" id="goalQuarter">
+              <option value="Q1">Q1 (Gen-Mar)</option>
+              <option value="Q2">Q2 (Apr-Giug)</option>
+              <option value="Q3" selected>Q3 (Lug-Set)</option>
+              <option value="Q4">Q4 (Ott-Dic)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">I 4 Sotto-Obiettivi (25% ciascuno)</label>
+            <input type="text" class="form-input" id="sub1" placeholder="1. Primo sotto-obiettivo" required style="margin-bottom: 6px;" />
+            <input type="text" class="form-input" id="sub2" placeholder="2. Secondo sotto-obiettivo" required style="margin-bottom: 6px;" />
+            <input type="text" class="form-input" id="sub3" placeholder="3. Terzo sotto-obiettivo" required style="margin-bottom: 6px;" />
+            <input type="text" class="form-input" id="sub4" placeholder="4. Quarto sotto-obiettivo" required />
+          </div>
+        `;
+      }
+
+      function getAppointmentFieldsHtml() {
+        const todayStr = new Date().toISOString().split('T')[0];
+        return `
+          <div class="form-group">
+            <label class="form-label">Titolo Evento</label>
+            <input type="text" class="form-input" id="apptTitle" placeholder="Es. Meeting di team" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Data</label>
+            <input type="date" class="form-input" id="apptDate" value="${todayStr}" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Ora</label>
+            <input type="time" class="form-input" id="apptTime" value="10:00" />
+          </div>
+        `;
+      }
+
+      function getExpenseFieldsHtml() {
+        const todayStr = new Date().toISOString().split('T')[0];
+        return `
+          <div class="form-group">
+            <label class="form-label">Importo (€)</label>
+            <input type="number" step="0.01" class="form-input" id="expenseAmount" placeholder="0.00" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Categoria</label>
+            <select class="form-select" id="expenseCategory">
+              <option value="Casa">🏡 Casa</option>
+              <option value="Cibo">🛒 Cibo / Spesa</option>
+              <option value="Strumenti">🛠️ Strumenti / Software</option>
+              <option value="Svago">🎭 Svago / Libri</option>
+              <option value="Altro">📦 Altro</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nota Rapida</label>
+            <input type="text" class="form-input" id="expenseNote" placeholder="Descrizione breve..." />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Data</label>
+            <input type="date" class="form-input" id="expenseDate" value="${todayStr}" required />
+          </div>
+        `;
+      }
+
+      function getValueFieldsHtml() {
+        return `
+          <div class="form-group">
+            <label class="form-label">Titolo Valore / Principio</label>
+            <input type="text" class="form-input" id="valueTitle" placeholder="Es. Disciplina quotidiana" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Descrizione / Regola</label>
+            <textarea class="form-textarea" id="valueDesc" placeholder="Spiega perché questo valore è importante..." required></textarea>
+          </div>
+        `;
+      }
+
+      function handleFormSubmit(e) {
+        e.preventDefault();
+
+        if (currentTab === 'projects') {
+          const projectType = document.getElementById('projectTypeSelect')?.value || 'goal';
+          if (projectType === 'goal') {
+            const title = document.getElementById('goalTitle').value.trim();
+            const quarter = document.getElementById('goalQuarter').value;
+            const sub1 = document.getElementById('sub1').value.trim();
+            const sub2 = document.getElementById('sub2').value.trim();
+            const sub3 = document.getElementById('sub3').value.trim();
+            const sub4 = document.getElementById('sub4').value.trim();
+
+            if (title && sub1 && sub2 && sub3 && sub4) {
+              state.goals.push({
+                id: 'g_' + Date.now(),
+                title: title,
+                quarter: quarter,
+                createdAt: new Date().toISOString(),
+                archived: false,
+                subgoals: [
+                  { text: sub1, done: false },
+                  { text: sub2, done: false },
+                  { text: sub3, done: false },
+                  { text: sub4, done: false }
+                ]
+              });
+              saveData();
+              renderGoals();
+              renderStatsAndProgress();
+              showToast('Obiettivo creato!');
+            }
+          } else {
+            const title = document.getElementById('apptTitle').value.trim();
+            const date = document.getElementById('apptDate').value;
+            const time = document.getElementById('apptTime').value;
+
+            if (title && date) {
+              state.appointments.push({
+                id: 'a_' + Date.now(),
+                title: title,
+                date: date,
+                time: time,
+                archived: false
+              });
+              saveData();
+              renderAppointments();
+              renderCalendar();
+              showToast('Evento salvato!');
+            }
+          }
+        } else if (currentTab === 'areas') {
+          const areaType = document.getElementById('areaTypeSelect')?.value || 'expense';
+          if (areaType === 'expense') {
+            const amount = parseFloat(document.getElementById('expenseAmount').value);
+            const category = document.getElementById('expenseCategory').value;
+            const note = document.getElementById('expenseNote').value.trim();
+            const date = document.getElementById('expenseDate').value;
+
+            if (!isNaN(amount) && amount > 0) {
+              state.expenses.push({
+                id: 'e_' + Date.now(),
+                amount: amount,
+                category: category,
+                note: note,
+                date: date
+              });
+              saveData();
+              renderExpenses();
+              renderCalendar();
+              renderStatsAndProgress();
+              showToast('Spesa registrata!');
+            }
+          } else {
+            const title = document.getElementById('valueTitle').value.trim();
+            const desc = document.getElementById('valueDesc').value.trim();
+
+            if (title && desc) {
+              state.values.push({
+                id: 'v_' + Date.now(),
+                title: title,
+                description: desc
+              });
+              saveData();
+              renderValues();
+              showToast('Valore registrato!');
+            }
+          }
+        } else if (currentTab === 'resources') {
+          const tag = document.getElementById('noteTag').value;
+          const text = document.getElementById('noteText').value.trim();
+
+          if (text) {
+            state.notes.push({
+              id: 'n_' + Date.now(),
+              text: text,
+              tag: tag,
+              starred: false,
+              timestamp: new Date().toLocaleDateString('it-IT', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+              date: new Date().toISOString().split('T')[0]
+            });
+            saveData();
+            renderNotes();
+            renderCalendar();
+            showToast('Nota salvata!');
+          }
+        }
+
+        closeModal();
+      }
+
+      /* ==========================================================================
+         BACKUP & UTILS
+         ========================================================================== */
+      function exportBackup() {
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
+        const downloadAnchor = document.createElement('a');
+        downloadAnchor.setAttribute("href", dataStr);
+        downloadAnchor.setAttribute("download", `para_brain_backup_${new Date().toISOString().split('T')[0]}.json`);
+        document.body.appendChild(downloadAnchor);
+        downloadAnchor.click();
+        downloadAnchor.remove();
+        showToast('Backup JSON esportato');
+      }
+
+      function exportMarkdownNotes() {
+        let md = `# PARA Second Brain - Export Note\n*Data esportazione: ${new Date().toLocaleDateString('it-IT')}*\n\n---\n\n`;
+
+        state.notes.forEach((n, idx) => {
+          md += `## Note #${idx + 1} [${n.tag || 'Nota'}] ${n.starred ? '⭐' : ''}\n`;
+          md += `*Data: ${n.timestamp}*\n\n`;
+          md += `${n.text}\n\n---\n\n`;
+        });
+
+        const dataStr = "data:text/markdown;charset=utf-8," + encodeURIComponent(md);
+        const downloadAnchor = document.createElement('a');
+        downloadAnchor.setAttribute("href", dataStr);
+        downloadAnchor.setAttribute("download", `para_notes_${new Date().toISOString().split('T')[0]}.md`);
+        document.body.appendChild(downloadAnchor);
+        downloadAnchor.click();
+        downloadAnchor.remove();
+        showToast('Note esportate in Markdown (.md)');
+      }
+
+      function importBackup(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function (event) {
+          try {
+            const imported = JSON.parse(event.target.result);
+            if (imported && typeof imported === 'object') {
+              state = Object.assign({}, DEFAULT_DATA, imported);
+              saveData();
+              renderAll();
+              showToast('Backup ripristinato con successo!');
+            } else {
+              alert('Formato file non valido.');
+            }
+          } catch (err) {
+            alert('Errore nella lettura del file JSON.');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function resetData() {
+        if (confirm('ATTENZIONE: Questa azione cancellerà tutti i dati locali. Continuare?')) {
+          localStorage.removeItem(STORAGE_KEY);
+          state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+          saveData();
+          renderAll();
+          showToast('Dati ripristinati allo stato iniziale');
+        }
+      }
+
+      function formatDateStr(dateStr) {
+        if (!dateStr) return '';
+        const parts = dateStr.split('-');
+        if (parts.length === 3) {
+          return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+        return dateStr;
+      }
+
+      function escapeHtml(str) {
+        if (!str) return '';
+        return str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+    })();
+  </script>
+</body>
+</html>
